@@ -10,6 +10,7 @@
   let lenis;
   if (!reducedMotion && typeof Lenis !== 'undefined') {
     lenis = new Lenis({ duration: 1.2, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    window.__lenis = lenis;   // used by js/publications.js ("Show in list")
     function raf(time) {
       lenis.raf(time);
       requestAnimationFrame(raf);
@@ -34,11 +35,14 @@
 
     document.addEventListener('mouseleave', () => cursorDot.classList.remove('visible'));
 
-    // Hover detection
-    const hoverables = 'a, button, .btn, .area-card, .pub-card, .software-card, .social-link, .cv-tab, .nav-toggle button, .tl-item';
-    document.querySelectorAll(hoverables).forEach(el => {
-      el.addEventListener('mouseenter', () => cursorDot.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => cursorDot.classList.remove('hovering'));
+    // Hover detection, delegated so it also covers elements created later (publication filters, map nodes)
+    const hoverables = 'a, button, .btn, .area-card, .software-card, .social-link, .cv-tab, .nav-toggle button, .tl-item, .pub-node, .pub-hub';
+    document.addEventListener('mouseover', e => {
+      const target = e.target instanceof Element ? e.target : null;
+      cursorDot.classList.toggle('hovering', !!(target && target.closest(hoverables)));
+    });
+    document.addEventListener('mouseout', e => {
+      if (!e.relatedTarget) cursorDot.classList.remove('hovering');
     });
   }
 
@@ -110,7 +114,7 @@
       badges: [
         { text: 'Full Stack', accent: true },
         { text: 'Python' },
-        { text: 'Neural Networks' },
+        { text: 'Databases' },
         { text: 'MLOps' }
       ]
     }
@@ -159,12 +163,6 @@
     modeTabs.forEach((t, i) => t.classList.toggle('active', i === 0));
     modePanels.forEach((p, i) => p.classList.toggle('active', i === 0));
 
-    // Update CV download link
-    const cvLink = document.querySelector('.cv-download-link');
-    if (cvLink) {
-      cvLink.href = mode === 'developer' ? 'files/CV_industry.pdf' : 'files/CV.pdf';
-    }
-
     // Update hero CTA button (Publications ↔ Software)
     const heroCta = document.querySelector('.hero-cta-main');
     const ctaLabel = document.querySelector('.hero-cta-label');
@@ -187,7 +185,7 @@
     // Swap hero photo
     const heroImg = document.querySelector('.hero-photo img');
     if (heroImg) {
-      heroImg.src = mode === 'developer' ? 'img/frav_dev.png' : 'img/frav.png';
+      heroImg.src = mode === 'developer' ? 'img/frav_dev.webp' : 'img/frav.webp';
     }
   }
 
@@ -261,7 +259,7 @@
         });
       }
     });
-  }, { threshold: 0.15, rootMargin: '-72px 0px -50% 0px' });
+  }, { threshold: 0, rootMargin: '-40% 0px -59% 0px' });   // a thin line at 40% of the viewport: works for tall sections too
 
   sections.forEach(s => sectionObserver.observe(s));
 
@@ -391,15 +389,6 @@
       // Only toggle panels that share the same mode class
       const modeClass = group && group.classList.contains('mode-developer') ? 'mode-developer' : 'mode-researcher';
       document.querySelectorAll(`.cv-panel.${modeClass}`).forEach(p => p.classList.toggle('active', p.id === target));
-    });
-  });
-
-  // ========================================
-  // PUBLICATION YEAR COLLAPSE/EXPAND
-  // ========================================
-  document.querySelectorAll('.pub-year-label').forEach(btn => {
-    btn.addEventListener('click', () => {
-      btn.closest('.pub-year-group').classList.toggle('open');
     });
   });
 
