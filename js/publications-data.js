@@ -74,15 +74,18 @@ window.PUB_DATA = {
 
   papers: [
     {
-      id: 'J.3', year: 2026, type: 'journal',
+      id: 'J.3', year: 2027, type: 'journal',
       title: 'A Multi-Perspective Evaluation of Event-log Generation Techniques for Process Mining',
       short: 'Evaluation of event-log generation',
       authors: ['Alessandro Padella', 'Francesco Vinci', 'Massimiliano de Leoni'],
       venue: 'Information Systems',
+      volume: '145', article: '102844',
       publisher: 'Elsevier',
-      accepted: true,
+      doi: '10.1016/j.is.2026.102844',
       rank: ['JCR Q1', 'IF 4.0'],
+      openAccess: true,
       links: [
+        { kind: 'pdf', url: 'files/papers/padella2027multi.pdf', title: 'Open access PDF (CC BY)' },
         { kind: 'code', url: 'https://github.com/franvinci/ProbabilityBasedEventLogGenerator', title: 'Code and data of the paper, including the baseline generator' }
       ],
       keywords: ['Process Mining', 'Event log Generation', 'Predictive Process Monitoring', 'Stochastic Sampling', 'Generative Methods'],
